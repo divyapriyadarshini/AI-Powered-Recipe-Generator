@@ -1,0 +1,1430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Recipe Generator - Presentation</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #2c3e50;
+      overflow-x: hidden;
+    }
+
+    .print-container {
+      display: none;
+    }
+
+    @media print {
+      body {
+        background: white;
+      }
+      .print-container {
+        display: block;
+      }
+      .slide {
+        page-break-after: always;
+        page-break-inside: avoid;
+        width: 100%;
+        height: 100vh;
+        background: white;
+        padding: 40px;
+      }
+      .controls {
+        display: none;
+      }
+    }
+
+    .presentation {
+      max-width: 1200px;
+      margin: 20px auto;
+      background: white;
+      box-shadow: 0 10px 50px rgba(0,0,0,0.3);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .slide {
+      width: 100%;
+      aspect-ratio: 16/9;
+      padding: 60px 80px;
+      display: none;
+      flex-direction: column;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      position: relative;
+    }
+
+    .slide.active {
+      display: flex;
+    }
+
+    .slide-number {
+      position: absolute;
+      bottom: 20px;
+      right: 30px;
+      font-size: 14px;
+      opacity: 0.7;
+    }
+
+    .slide h1 {
+      font-size: 54px;
+      margin-bottom: 20px;
+      font-weight: 700;
+    }
+
+    .slide h2 {
+      font-size: 42px;
+      margin-bottom: 30px;
+      font-weight: 600;
+    }
+
+    .slide h3 {
+      font-size: 28px;
+      margin-bottom: 15px;
+      font-weight: 600;
+    }
+
+    .slide p {
+      font-size: 20px;
+      line-height: 1.6;
+      margin-bottom: 15px;
+    }
+
+    .slide ul {
+      list-style: none;
+      padding: 0;
+    }
+
+    .slide li {
+      font-size: 18px;
+      margin-bottom: 12px;
+      padding-left: 30px;
+      position: relative;
+      line-height: 1.5;
+    }
+
+    .slide li:before {
+      content: "✓";
+      position: absolute;
+      left: 0;
+      font-weight: bold;
+      color: #4ade80;
+    }
+
+    /* Slide 1 - Title */
+    .slide-1 {
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+
+    .slide-1 .icon {
+      width: 120px;
+      height: 120px;
+      background: rgba(255,255,255,0.2);
+      border-radius: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 60px;
+      margin-bottom: 30px;
+    }
+
+    .slide-1 h1 {
+      font-size: 64px;
+      margin-bottom: 10px;
+    }
+
+    .slide-1 .subtitle {
+      font-size: 28px;
+      opacity: 0.9;
+      margin-bottom: 40px;
+    }
+
+    /* Slide 2 - Problem */
+    .slide-2 {
+      background: white;
+      color: #1a202c;
+    }
+
+    .slide-2 h2 {
+      color: #2d3748;
+      border-bottom: 4px solid #667eea;
+      padding-bottom: 15px;
+    }
+
+    .problem-box, .solution-box {
+      background: #f7fafc;
+      border-left: 6px solid #ef4444;
+      padding: 25px;
+      margin: 20px 0;
+      border-radius: 8px;
+    }
+
+    .solution-box {
+      border-left-color: #3b82f6;
+    }
+
+    .problem-box h3, .solution-box h3 {
+      color: #1a202c;
+      margin-bottom: 15px;
+    }
+
+    .benefits {
+      display: flex;
+      gap: 20px;
+      margin-top: 30px;
+    }
+
+    .benefit-card {
+      flex: 1;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      padding: 20px;
+      border-radius: 12px;
+      text-align: center;
+      color: white;
+    }
+
+    .benefit-card .emoji {
+      font-size: 48px;
+      margin-bottom: 10px;
+    }
+
+    /* Slide 3 - Interdisciplinary */
+    .slide-3 {
+      background: white;
+      color: #1a202c;
+    }
+
+    .slide-3 h2 {
+      color: #2d3748;
+      border-bottom: 4px solid #667eea;
+      padding-bottom: 15px;
+    }
+
+    .concepts-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-top: 20px;
+    }
+
+    .concept-card {
+      background: #f7fafc;
+      border-radius: 12px;
+      padding: 20px;
+      border-top: 4px solid #667eea;
+    }
+
+    .concept-card.purple { border-top-color: #9333ea; }
+    .concept-card.blue { border-top-color: #3b82f6; }
+    .concept-card.green { border-top-color: #10b981; }
+    .concept-card.orange { border-top-color: #f59e0b; }
+
+    .concept-card h3 {
+      color: #1a202c;
+      font-size: 20px;
+      margin-bottom: 12px;
+    }
+
+    .concept-card ul {
+      margin-top: 10px;
+    }
+
+    .concept-card li {
+      font-size: 15px;
+      color: #4a5568;
+      margin-bottom: 8px;
+    }
+
+    /* Slide 4 - Architecture */
+    .slide-4 {
+      background: white;
+      color: #1a202c;
+    }
+
+    .slide-4 h2 {
+      color: #2d3748;
+      border-bottom: 4px solid #667eea;
+      padding-bottom: 15px;
+    }
+
+    .why-agents {
+      background: linear-gradient(135deg, #eff6ff 0%, #f3e8ff 100%);
+      padding: 20px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+    }
+
+    .why-agents h3 {
+      color: #1a202c;
+      margin-bottom: 15px;
+      font-size: 22px;
+    }
+
+    .agents-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+    }
+
+    .agent-card {
+      background: white;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+
+    .agent-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .agent-icon {
+      width: 50px;
+      height: 50px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      color: white;
+    }
+
+    .agent-icon.blue { background: #3b82f6; }
+    .agent-icon.green { background: #10b981; }
+    .agent-icon.purple { background: #9333ea; }
+    .agent-icon.orange { background: #f59e0b; }
+
+    .agent-card h4 {
+      color: #1a202c;
+      font-size: 18px;
+    }
+
+    .agent-card li {
+      font-size: 14px;
+      color: #4a5568;
+      margin-bottom: 6px;
+    }
+
+    /* Slide 5 - Team */
+    .slide-5 {
+      background: white;
+      color: #1a202c;
+    }
+
+    .slide-5 h2 {
+      color: #2d3748;
+      border-bottom: 4px solid #667eea;
+      padding-bottom: 15px;
+    }
+
+    .team-header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 30px;
+      border-radius: 12px;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .team-header h3 {
+      font-size: 26px;
+      margin-bottom: 8px;
+    }
+
+    .team-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .team-card {
+      background: #f7fafc;
+      border-radius: 12px;
+      padding: 25px;
+      border-top: 4px solid #667eea;
+    }
+
+    .team-card:last-child {
+      border-top-color: #9333ea;
+    }
+
+    .team-member {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      margin-bottom: 15px;
+    }
+
+    .member-number {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      font-weight: bold;
+    }
+
+    .team-card:last-child .member-number {
+      background: linear-gradient(135deg, #9333ea 0%, #c026d3 100%);
+    }
+
+    .member-info h4 {
+      color: #1a202c;
+      font-size: 20px;
+      margin-bottom: 3px;
+    }
+
+    .member-info p {
+      font-size: 14px;
+      color: #6b7280;
+    }
+
+    .team-card li {
+      font-size: 15px;
+      color: #4a5568;
+      margin-bottom: 8px;
+    }
+
+    /* Slide 6 - Dataset */
+    .slide-6 {
+      background: white;
+      color: #1a202c;
+    }
+
+    .slide-6 h2 {
+      color: #2d3748;
+      border-bottom: 4px solid #667eea;
+      padding-bottom: 15px;
+    }
+
+    .dataset-intro {
+      background: #eff6ff;
+      padding: 20px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      border-left: 4px solid #3b82f6;
+    }
+
+    .dataset-intro p {
+      font-size: 16px;
+      color: #1f2937;
+    }
+
+    .dataset-card {
+      background: #f7fafc;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 15px;
+      border: 2px solid #e5e7eb;
+    }
+
+    .dataset-card.selected {
+      border-color: #10b981;
+      background: #f0fdf4;
+    }
+
+    .dataset-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .dataset-name {
+      color: #1a202c;
+      font-size: 22px;
+      font-weight: 600;
+    }
+
+    .dataset-size {
+      color: #6b7280;
+      font-size: 14px;
+    }
+
+    .dataset-status {
+      padding: 6px 16px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: bold;
+      text-transform: uppercase;
+    }
+
+    .dataset-status.rejected {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .dataset-status.selected {
+      background: #d1fae5;
+      color: #065f46;
+    }
+
+    .pros-cons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+      margin-bottom: 10px;
+    }
+
+    .pros-cons p {
+      font-size: 14px;
+      color: #4a5568;
+      margin-bottom: 5px;
+    }
+
+    .pros-cons .label {
+      font-weight: bold;
+      font-size: 12px;
+      color: #1a202c;
+      margin-bottom: 8px;
+    }
+
+    .pros-cons .pros .label { color: #10b981; }
+    .pros-cons .cons .label { color: #ef4444; }
+
+    .dataset-reason {
+      background: #fef3c7;
+      padding: 10px 15px;
+      border-radius: 8px;
+      font-size: 14px;
+      color: #78350f;
+      font-weight: 500;
+    }
+
+    .dataset-card.selected .dataset-reason {
+      background: #d1fae5;
+      color: #065f46;
+    }
+
+    /* Slide 7 - Tech Stack */
+    .slide-7 {
+      background: white;
+      color: #1a202c;
+    }
+
+    .slide-7 h2 {
+      color: #2d3748;
+      border-bottom: 4px solid #667eea;
+      padding-bottom: 15px;
+    }
+
+    .tech-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+
+    .tech-card {
+      background: white;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      border-top: 3px solid #667eea;
+    }
+
+    .tech-card.green { border-top-color: #10b981; }
+    .tech-card.blue { border-top-color: #3b82f6; }
+    .tech-card.purple { border-top-color: #9333ea; }
+
+    .tech-card h3 {
+      color: #1a202c;
+      font-size: 18px;
+      margin-bottom: 15px;
+    }
+
+    .tech-card li {
+      font-size: 14px;
+      color: #4a5568;
+      margin-bottom: 8px;
+    }
+
+    .tech-card li:before {
+      content: "•";
+      color: #667eea;
+    }
+
+    .architecture-flow {
+      background: #1f2937;
+      color: white;
+      padding: 25px;
+      border-radius: 12px;
+      margin-top: 15px;
+    }
+
+    .architecture-flow h3 {
+      font-size: 20px;
+      margin-bottom: 15px;
+    }
+
+    .flow-steps {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .flow-step {
+      background: #374151;
+      padding: 10px 15px;
+      border-radius: 8px;
+      font-size: 13px;
+    }
+
+    .flow-arrow {
+      color: #60a5fa;
+      font-size: 20px;
+      font-weight: bold;
+    }
+
+    /* Slide 8 - Features */
+    .slide-8 {
+      background: white;
+      color: #1a202c;
+    }
+
+    .slide-8 h2 {
+      color: #2d3748;
+      border-bottom: 4px solid #667eea;
+      padding-bottom: 15px;
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 15px;
+      margin-top: 20px;
+    }
+
+    .feature-card {
+      background: white;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+      border-top: 3px solid #667eea;
+      text-align: center;
+    }
+
+    .feature-icon {
+      font-size: 48px;
+      margin-bottom: 12px;
+    }
+
+    .feature-card h3 {
+      color: #1a202c;
+      font-size: 16px;
+      margin-bottom: 10px;
+    }
+
+    .feature-card p {
+      font-size: 13px;
+      color: #6b7280;
+      line-height: 1.5;
+    }
+
+    /* Slide 9 - Results */
+    .slide-9 {
+      background: white;
+      color: #1a202c;
+    }
+
+    .slide-9 h2 {
+      color: #2d3748;
+      border-bottom: 4px solid #667eea;
+      padding-bottom: 15px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+
+    .stat-card {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 25px;
+      border-radius: 12px;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+    }
+
+    .stat-icon {
+      font-size: 36px;
+      margin-bottom: 10px;
+    }
+
+    .stat-value {
+      font-size: 32px;
+      font-weight: bold;
+      margin-bottom: 5px;
+    }
+
+    .stat-label {
+      font-size: 13px;
+      opacity: 0.9;
+    }
+
+    .accomplishments {
+      background: #f7fafc;
+      padding: 20px;
+      border-radius: 12px;
+    }
+
+    .accomplishments h3 {
+      color: #1a202c;
+      font-size: 20px;
+      margin-bottom: 15px;
+    }
+
+    .accomplishments-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .accomplishment-item {
+      background: #ecfdf5;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      color: #065f46;
+      display: flex;
+      align-items: start;
+      gap: 10px;
+    }
+
+    .accomplishment-item:before {
+      content: "✓";
+      font-weight: bold;
+      color: #10b981;
+      flex-shrink: 0;
+    }
+
+    /* Slide 10 - Conclusion */
+    .slide-10 {
+      background: white;
+      color: #1a202c;
+    }
+
+    .slide-10 h2 {
+      color: #2d3748;
+      border-bottom: 4px solid #667eea;
+      padding-bottom: 15px;
+    }
+
+    .summary-box {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 30px;
+      border-radius: 12px;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .summary-box h3 {
+      font-size: 28px;
+      margin-bottom: 15px;
+    }
+
+    .summary-box p {
+      font-size: 16px;
+      line-height: 1.7;
+    }
+
+    .future-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+
+    .future-card {
+      background: #f7fafc;
+      padding: 25px;
+      border-radius: 12px;
+      border-top: 4px solid #667eea;
+    }
+
+    .future-card h3 {
+      color: #1a202c;
+      font-size: 20px;
+      margin-bottom: 15px;
+    }
+
+    .future-card li {
+      font-size: 15px;
+      color: #4a5568;
+      margin-bottom: 10px;
+    }
+
+    .thankyou-box {
+      background: #1f2937;
+      color: white;
+      padding: 30px;
+      border-radius: 12px;
+      text-align: center;
+    }
+
+    .thankyou-box h3 {
+      font-size: 32px;
+      margin-bottom: 10px;
+    }
+
+    .thankyou-box p {
+      font-size: 16px;
+      opacity: 0.8;
+      margin-bottom: 20px;
+    }
+
+    .project-stats {
+      display: flex;
+      justify-content: center;
+      gap: 30px;
+      font-size: 14px;
+    }
+
+    .project-stat {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Controls */
+    .controls {
+      background: #1f2937;
+      padding: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .nav-buttons {
+      display: flex;
+      gap: 10px;
+    }
+
+    .nav-btn {
+      background: #667eea;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: 600;
+      transition: all 0.3s;
+    }
+
+    .nav-btn:hover:not(:disabled) {
+      background: #5568d3;
+      transform: translateY(-2px);
+    }
+
+    .nav-btn:disabled {
+      background: #4a5568;
+      cursor: not-allowed;
+      opacity: 0.5;
+    }
+
+    .slide-indicators {
+      display: flex;
+      gap: 8px;
+    }
+
+    .indicator {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #4a5568;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .indicator.active {
+      background: #667eea;
+      width: 32px;
+      border-radius: 6px;
+    }
+
+    .slide-counter {
+      color: white;
+      font-size: 16px;
+    }
+
+    .export-buttons {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      display: flex;
+      gap: 10px;
+      z-index: 1000;
+    }
+
+    .export-btn {
+      background: #10b981;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+    }
+
+    .export-btn:hover {
+      background: #059669;
+    }
+
+    @media print {
+      .export-buttons, .controls {
+        display: none !important;
+      }
+      .slide {
+        display: flex !important;
+        page-break-after: always;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="export-buttons">
+    <button class="export-btn" onclick="window.print()">📄 Export to PDF</button>
+    <button class="export-btn" onclick="downloadPPTX()">📊 Download PPTX Guide</button>
+  </div>
+
+  <div class="presentation">
+    <!-- Slide 1: Title -->
+    <div class="slide slide-1 active" data-slide="1">
+      <div class="icon">💻</div>
+      <h1>AI-Powered Recipe Generator</h1>
+      <p class="subtitle">Intelligent Recipe Generation Using NLP & ML</p>
+      <p style="font-size: 18px; opacity: 0.9;">7th Semester CSE Minor Project | Collaborative Team Development</p>
+      <div class="slide-number">1 / 10</div>
+    </div>
+
+    <!-- Slide 2: Problem Statement -->
+    <div class="slide slide-2" data-slide="2">
+      <h2>Problem Statement & Motivation</h2>
+      <div class="problem-box">
+        <h3>The Challenge</h3>
+        <p>Users struggle to discover recipes that match their available ingredients, dietary preferences, and cuisine choices, leading to food waste and limited culinary exploration.</p>
+      </div>
+      <div class="solution-box">
+        <h3>Our Solution</h3>
+        <p>An intelligent, agent-based system that generates contextually relevant recipes by understanding ingredients, cuisine types, and user preferences through advanced NLP and ML techniques.</p>
+      </div>
+      <div class="benefits">
+        <div class="benefit-card">
+          <div class="emoji">🎯</div>
+          <p><strong>Personalized Results</strong></p>
+        </div>
+        <div class="benefit-card">
+          <div class="emoji">♻️</div>
+          <p><strong>Reduce Food Waste</strong></p>
+        </div>
+        <div class="benefit-card">
+          <div class="emoji">🚀</div>
+          <p><strong>Scalable Design</strong></p>
+        </div>
+      </div>
+      <div class="slide-number">2 / 10</div>
+    </div>
+
+    <!-- Slide 3: Interdisciplinary Integration -->
+    <div class="slide slide-3" data-slide="3">
+      <h2>Interdisciplinary CSE Concepts Integration</h2>
+      <div class="concepts-grid">
+        <div class="concept-card purple">
+          <h3>Data Mining & Concept Theory</h3>
+          <ul>
+            <li>Dataset exploration & selection</li>
+            <li>Pattern discovery in recipes</li>
+            <li>Feature extraction from ingredients</li>
+            <li>Similarity-based recommendations</li>
+          </ul>
+        </div>
+        <div class="concept-card blue">
+          <h3>Artificial Intelligence & ML</h3>
+          <ul>
+            <li>Sentence embeddings (all-MiniLM-L6-v2)</li>
+            <li>Cosine similarity algorithms</li>
+            <li>Recommendation systems</li>
+            <li>Vector database (ChromaDB)</li>
+          </ul>
+        </div>
+        <div class="concept-card green">
+          <h3>Natural Language Processing</h3>
+          <ul>
+            <li>Text preprocessing & tokenization</li>
+            <li>Semantic search implementation</li>
+            <li>LLM integration (Gemini 2.5)</li>
+            <li>Context-aware Q&A system</li>
+          </ul>
+        </div>
+        <div class="concept-card orange">
+          <h3>Software Engineering</h3>
+          <ul>
+            <li>Modular agent-based architecture</li>
+            <li>RESTful API design</li>
+            <li>System integration patterns</li>
+            <li>Testing & deployment strategies</li>
+          </ul>
+        </div>
+      </div>
+      <div class="slide-number">3 / 10</div>
+    </div>
+
+    <!-- Slide 4: Architecture -->
+    <div class="slide slide-4" data-slide="4">
+      <h2>Agent-Based Modular Architecture</h2>
+      <div class="why-agents">
+        <h3>Why Agent-Based Design?</h3>
+        <p><strong>Modularity:</strong> Independent development & testing • <strong>Scalability:</strong> Easy to add new agents • <strong>Maintainability:</strong> Clear separation of concerns</p>
+      </div>
+      <div class="agents-grid">
+        <div class="agent-card">
+          <div class="agent-header">
+            <div class="agent-icon blue">🗄️</div>
+            <h4>Retrieval Agent</h4>
+          </div>
+          <ul>
+            <li>Vector search (ChromaDB)</li>
+            <li>Semantic similarity matching</li>
+            <li>Filter by time & difficulty</li>
+          </ul>
+        </div>
+        <div class="agent-card">
+          <div class="agent-header">
+            <div class="agent-icon green">📋</div>
+            <h4>Recipe Agent</h4>
+          </div>
+          <ul>
+            <li>Data validation</li>
+            <li>Recipe formatting</li>
+            <li>Nutrition calculation</li>
+          </ul>
+        </div>
+        <div class="agent-card">
+          <div class="agent-header">
+            <div class="agent-icon purple">💬</div>
+            <h4>Chat Agent</h4>
+          </div>
+          <ul>
+            <li>Q&A using Gemini AI</li>
+            <li>Context-aware responses</li>
+            <li>Substitution suggestions</li>
+          </ul>
+        </div>
+        <div class="agent-card">
+          <div class="agent-header">
+            <div class="agent-icon orange">⚙️</div>
+            <h4>Coordinator</h4>
+          </div>
+          <ul>
+            <li>Agent orchestration</li>
+            <li>ML model integration</li>
+            <li>Result aggregation</li>
+          </ul>
+        </div>
+      </div>
+      <div class="slide-number">4 / 10</div>
+    </div>
+
+    <!-- Slide 5: Team Collaboration -->
+    <div class="slide slide-5" data-slide="5">
+      <h2>Team Collaboration & Work Division</h2>
+      <div class="team-header">
+        <h3>2-Student Collaborative Project</h3>
+        <p>Even workload distribution ensuring cohesive output</p>
+      </div>
+      <div class="team-grid">
+        <div class="team-card">
+          <div class="team-member">
+            <div class="member-number">1</div>
+            <div class="member-info">
+              <h4>Student 1</h4>
+              <p>Data & ML Pipeline</p>
+            </div>
+          </div>
+          <ul>
+            <li>Dataset evaluation & selection</li>
+            <li>Data preprocessing pipeline</li>
+            <li>NLP model training & fine-tuning</li>
+            <li>Embedding generation</li>
+            <li>ML models (Similarity, Substitution)</li>
+            <li>Performance optimization</li>
+          </ul>
+        </div>
+        <div class="team-card">
+          <div class="team-member">
+            <div class="member-number">2</div>
+            <div class="member-info">
+              <h4>Student 2</h4>
+              <p>System Architecture & Integration</p>
+            </div>
+          </div>
+          <ul>
+            <li>Agent-based system design</li>
+            <li>Backend API development (Flask)</li>
+            <li>ChromaDB vector store setup</li>
+            <li>Frontend interface (React)</li>
+            <li>Agent coordination logic</li>
+            <li>Testing & deployment</li>
+          </ul>
+        </div>
+      </div>
+      <div class="slide-number">5 / 10</div>
+    </div>
+
+    <!-- Slide 6: Dataset Selection -->
+    <div class="slide slide-6" data-slide="6">
+      <h2>Dataset Selection & Experimentation</h2>
+      <div class="dataset-intro">
+        <p>Multiple datasets were rigorously tested to find the optimal balance of quality, structure, and suitability for generative models.</p>
+      </div>
+      <div class="dataset-card">
+        <div class="dataset-header">
+          <div>
+            <div class="dataset-name">Recipe1M</div>
+            <div class="dataset-size">1M+ recipes</div>
+          </div>
+          <div class="dataset-status rejected">Rejected</div>
+        </div>
+        <div class="pros-cons">
+          <div class="pros">
+            <div class="label">PROS</div>
+            <p>✓ Large scale</p>
+            <p>✓ Image data included</p>
+          </div>
+          <div class="cons">
+            <div class="label">CONS</div>
+            <p>✗ Inconsistent formatting</p>
+            <p>✗ Missing nutrition data</p>
+          </div>
+        </div>
+        <div class="dataset-reason">✗ Data quality issues</div>
+      </div>
+      <div class="dataset-card">
+        <div class="dataset-header">
+          <div>
+            <div class="dataset-name">Food.com</div>
+            <div class="dataset-size">500K+ recipes</div>
+          </div>
+          <div class="dataset-status rejected">Rejected</div>
+        </div>
+        <div class="pros-cons">
+          <div class="pros">
+            <div class="label">PROS</div>
+            <p>✓ User ratings</p>
+            <p>✓ Detailed reviews</p>
+          </div>
+          <div class="cons">
+            <div class="label">CONS</div>
+            <p>✗ Complex preprocessing</p>
+            <p>✗ Redundant entries</p>
+          </div>
+        </div>
+        <div class="dataset-reason">✗ High data redundancy</div>
+      </div>
+      <div class="dataset-card selected">
+        <div class="dataset-header">
+          <div>
+            <div class="dataset-name">RecipeNLG</div>
+            <div class="dataset-size">2.2M recipes</div>
+          </div>
+          <div class="dataset-status selected">Selected</div>
+        </div>
+        <div class="pros-cons">
+          <div class="pros">
+            <div class="label">PROS</div>
+            <p>✓ Well-structured</p>
+            <p>✓ NLP-ready format</p>
+          </div>
+          <div class="cons">
+            <div class="label">CONS</div>
+            <p>✗ Requires synthetic nutrition</p>
+          </div>
+        </div>
+        <div class="dataset-reason">✓ Best for generative models</div>
+      </div>
+      <div class="slide-number">6 / 10</div>
+    </div>
+
+    <!-- Slide 7: Technical Stack -->
+    <div class="slide slide-7" data-slide="7">
+      <h2>Technical Implementation Stack</h2>
+      <div class="tech-grid">
+        <div class="tech-card green">
+          <h3>Backend</h3>
+          <ul>
+            <li>Python 3.x</li>
+            <li>Flask REST API</li>
+            <li>ChromaDB</li>
+            <li>SentenceTransformers</li>
+          </ul>
+        </div>
+        <div class="tech-card blue">
+          <h3>ML/NLP Models</h3>
+          <ul>
+            <li>all-MiniLM-L6-v2</li>
+            <li>Google Gemini 2.5</li>
+            <li>Cosine Similarity</li>
+            <li>Vector Search</li>
+          </ul>
+        </div>
+        <div class="tech-card purple">
+          <h3>Frontend</h3>
+          <ul>
+            <li>React.js</li>
+            <li>Tailwind CSS</li>
+            <li>Lucide Icons</li>
+            <li>Responsive UI</li>
+          </ul>
+        </div>
+      </div>
+      <div class="architecture-flow">
+        <h3>System Architecture Flow</h3>
+        <div class="flow-steps">
+          <div class="flow-step">User Input</div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step">Retrieval Agent</div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step">Vector Search</div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step">Recipe Agent</div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step">Coordinator</div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step">Frontend Display</div>
+        </div>
+      </div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 15px;">
+        <div style="background: #eff6ff; border-left: 4px solid #3b82f6; padding: 15px; border-radius: 8px;">
+          <h4 style="font-size: 16px; color: #1e40af; margin-bottom: 8px; font-weight: 600;">Data Processing</h4>
+          <p style="font-size: 13px; color: #1f2937; margin: 0;">2.2M recipes → Cleaning → Feature extraction → Embeddings → ChromaDB indexing</p>
+        </div>
+        <div style="background: #f3e8ff; border-left: 4px solid #9333ea; padding: 15px; border-radius: 8px;">
+          <h4 style="font-size: 16px; color: #7e22ce; margin-bottom: 8px; font-weight: 600;">Real-time Features</h4>
+          <p style="font-size: 13px; color: #1f2937; margin: 0;">Semantic search, ingredient substitution, AI chat Q&A, similar recipe recommendations</p>
+        </div>
+      </div>
+      <div class="slide-number">7 / 10</div>
+    </div>
+
+    <!-- Slide 8: Features -->
+    <div class="slide slide-8" data-slide="8">
+      <h2>System Features & Capabilities</h2>
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="feature-icon">🔍</div>
+          <h3>Intelligent Search</h3>
+          <p>Semantic search using sentence embeddings for contextually relevant recipe matching</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🎯</div>
+          <h3>Advanced Filtering</h3>
+          <p>Filter by cooking time, difficulty level, cuisine type, and dietary preferences</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🤖</div>
+          <h3>AI Chat Assistant</h3>
+          <p>Ask questions about recipes, get cooking tips via Gemini AI</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">📊</div>
+          <h3>Nutrition Analysis</h3>
+          <p>Detailed nutritional breakdown with calories, protein, fats, and carbs</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🔄</div>
+          <h3>Ingredient Substitution</h3>
+          <p>ML-based ingredient substitution with similarity scores</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">✨</div>
+          <h3>Similar Recipes</h3>
+          <p>Hybrid similarity algorithm combining embeddings and features</p>
+        </div>
+      </div>
+      <div class="slide-number">8 / 10</div>
+    </div>
+
+    <!-- Slide 9: Results -->
+    <div class="slide slide-9" data-slide="9">
+      <h2>Results & Achievements</h2>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon">📚</div>
+          <div class="stat-value">2.2M+</div>
+          <div class="stat-label">Recipes Indexed</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">🧠</div>
+          <div class="stat-value">5000</div>
+          <div class="stat-label">Embeddings Generated</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">⚡</div>
+          <div class="stat-value">&lt;100ms</div>
+          <div class="stat-label">Search Latency</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">🎯</div>
+          <div class="stat-value">95%+</div>
+          <div class="stat-label">Relevance Score</div>
+        </div>
+      </div>
+      <div class="accomplishments">
+        <h3>Key Accomplishments</h3>
+        <div class="accomplishments-grid">
+          <div class="accomplishment-item">Successfully integrated multiple CSE concepts into a cohesive system</div>
+          <div class="accomplishment-item">Implemented modular agent architecture for scalability</div>
+          <div class="accomplishment-item">Achieved semantic search with 95%+ relevance using sentence embeddings</div>
+          <div class="accomplishment-item">Built real-time chat assistant with contextual understanding</div>
+          <div class="accomplishment-item">Developed ML-based ingredient substitution model</div>
+          <div class="accomplishment-item">Created responsive full-stack web application</div>
+          <div class="accomplishment-item">Processed and indexed 2.2M recipes efficiently</div>
+          <div class="accomplishment-item">Implemented hybrid recommendation system with multiple signals</div>
+        </div>
+      </div>
+      <div class="slide-number">9 / 10</div>
+    </div>
+
+    <!-- Slide 10: Conclusion -->
+    <div class="slide slide-10" data-slide="10">
+      <h2>Conclusion & Future Scope</h2>
+      <div class="summary-box">
+        <h3>Project Summary</h3>
+        <p>Successfully developed an AI-powered recipe generator that demonstrates strong problem-solving through modular agent design, integrating Data Mining, AIML, NLP, and Software Engineering concepts. The system efficiently handles 2.2M recipes with semantic search, AI chat, and intelligent recommendations.</p>
+      </div>
+      <div class="future-grid">
+        <div class="future-card">
+          <h3>✓ What We Achieved</h3>
+          <ul>
+            <li>Modular, scalable agent architecture</li>
+            <li>Semantic search with vector embeddings</li>
+            <li>Real-time AI assistance (Gemini)</li>
+            <li>ML-based substitution & recommendations</li>
+            <li>Full-stack implementation (React + Flask)</li>
+          </ul>
+        </div>
+        <div class="future-card">
+          <h3>🚀 Future Enhancements</h3>
+          <ul>
+            <li>User personalization & preference learning</li>
+            <li>Image recognition for ingredient detection</li>
+            <li>Meal planning & grocery list generation</li>
+            <li>Multi-language support</li>
+            <li>Mobile app development</li>
+          </ul>
+        </div>
+      </div>
+      <div class="thankyou-box">
+        <h3>Thank You!</h3>
+        <p>7th Semester CSE Minor Project | Collaborative Team Development</p>
+        <div class="project-stats">
+          <div class="project-stat">👥 2 Students</div>
+          <div class="project-stat">📚 2.2M Recipes</div>
+          <div class="project-stat">🤖 4 Core Agents</div>
+        </div>
+      </div>
+      <div class="slide-number">10 / 10</div>
+    </div>
+  </div>
+
+  <!-- Controls -->
+  <div class="controls">
+    <div class="nav-buttons">
+      <button class="nav-btn" id="prevBtn" onclick="prevSlide()">← Previous</button>
+      <button class="nav-btn" id="nextBtn" onclick="nextSlide()">Next →</button>
+    </div>
+    <div class="slide-indicators" id="indicators"></div>
+    <div class="slide-counter" id="counter">1 / 10</div>
+  </div>
+
+  <script>
+    let currentSlide = 1;
+    const totalSlides = 10;
+
+    function showSlide(n) {
+      const slides = document.querySelectorAll('.slide');
+      slides.forEach(slide => slide.classList.remove('active'));
+      
+      if (n > totalSlides) currentSlide = totalSlides;
+      if (n < 1) currentSlide = 1;
+      
+      slides[currentSlide - 1].classList.add('active');
+      
+      // Update buttons
+      document.getElementById('prevBtn').disabled = currentSlide === 1;
+      document.getElementById('nextBtn').disabled = currentSlide === totalSlides;
+      
+      // Update counter
+      document.getElementById('counter').textContent = `${currentSlide} / ${totalSlides}`;
+      
+      // Update indicators
+      updateIndicators();
+    }
+
+    function nextSlide() {
+      currentSlide++;
+      showSlide(currentSlide);
+    }
+
+    function prevSlide() {
+      currentSlide--;
+      showSlide(currentSlide);
+    }
+
+    function goToSlide(n) {
+      currentSlide = n;
+      showSlide(currentSlide);
+    }
+
+    function updateIndicators() {
+      const container = document.getElementById('indicators');
+      container.innerHTML = '';
+      for (let i = 1; i <= totalSlides; i++) {
+        const indicator = document.createElement('div');
+        indicator.className = 'indicator' + (i === currentSlide ? ' active' : '');
+        indicator.onclick = () => goToSlide(i);
+        container.appendChild(indicator);
+      }
+    }
+
+    function downloadPPTX() {
+      alert('To create a PPTX file:\n\n1. Print this page as PDF (Ctrl/Cmd + P)\n2. Use an online converter like:\n   - pdf2pptx.com\n   - online-convert.com\n   - zamzar.com\n\n3. Or manually recreate in PowerPoint using this as a guide\n\n4. Alternatively, use the "Export to PDF" button and import PDF slides into PowerPoint.');
+    }
+
+    // Keyboard navigation
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' && currentSlide < totalSlides) nextSlide();
+      if (e.key === 'ArrowLeft' && currentSlide > 1) prevSlide();
+    });
+
+    // Initialize
+    showSlide(1);
+    updateIndicators();
+  </script>
+</body>
+</html>

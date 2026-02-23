@@ -1,0 +1,55 @@
+# ========================
+# Python
+# ========================
+venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.env
+
+# Backend generated folders
+backend/venv/
+backend/__pycache__/
+backend/logs/
+backend/cache/
+backend/demo_cache/
+backend/ml_models/
+
+# Large datasets
+backend/data/
+data/
+
+# ========================
+# Node / Frontend
+# ========================
+node_modules/
+frontend/node_modules/
+backend/node_modules/
+package-lock.json
+npm-debug.log*
+
+# ========================
+# OS files
+# ========================
+.DS_Store
+Thumbs.db
+
+# ========================
+# Demo / Test Files
+# ========================
+backend/app_demo.py
+backend/demo_cache_builder.py
+backend/test_setup.py
+backend/stuff.py
+test_*.py
+demo_*.py
+
+# ========================
+# Media / Large files
+# ========================
+*.mov
+*.mp4
+*.csv
+*.json
+*.zip
