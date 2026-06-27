@@ -60,7 +60,7 @@ https://drive.google.com/file/d/1iWN0h306MjfmKNhNdN2QstN46KAZh98k/view?usp=shari
 ## 🛠️ Run Locally
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/AI-Powered-Recipe-Generator.git
+git clone https://github.com/divyapriyadarshini/AI-Powered-Recipe-Generator.git
 cd AI-Powered-Recipe-Generator
 ```
 ### Backend
